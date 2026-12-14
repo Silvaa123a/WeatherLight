@@ -102,13 +102,34 @@ SYRIAN_CITIES = [
     "معرة النعمان",
     "الميادين",
     "البوكمال"
-]
+]CITY_NAMES_EN = {
+    "دمشق": "Damascus",
+    "حلب": "Aleppo",
+    "حمص": "Homs",
+    "حماة": "Hama",
+    "اللاذقية": "Latakia",
+    "طرطوس": "Tartus",
+    "إدلب": "Idlib",
+    "درعا": "Daraa",
+    "السويداء": "As-Suwayda",
+    "القنيطرة": "Quneitra",
+    "دير الزور": "Deir ez-Zor",
+    "الرقة": "Raqqa",
+    "الحسكة": "Al-Hasakah",
+    "القامشلي": "Qamishli",
+    "السقيلبية": "As-Suqaylabiyah",
+    "تدمر": "Palmyra",
+    "منبج": "Manbij",
+    "عفرين": "Afrin",
+    "الباب": "Al-Bab",
+    "جرابلس": "Jarabulus"
+}
 @st.cache_data(ttl=1800)
 def load_weather_data(city_name):
 
     # 1. البحث عن إحداثيات المدينة
     geo_params = urllib.parse.urlencode({
-        "name": city_name,
+    "name": CITY_NAMES_EN.get(city_name, city_name),
         "count": 10,
         "language": "ar",
         "format": "json",
