@@ -198,16 +198,7 @@ if 'saved_cities' not in st.session_state:
 if 'current_selected_city' not in st.session_state:
     st.session_state.current_selected_city = "حمص"
 
-st.sidebar.markdown("## 🏢 إدارة المدن")
 
-new_city = st.sidebar.text_input("🔍 ادخل الموقع / ابحث عن مدينة:", placeholder="مثلاً: حماة، اللاذقية...")
-btn_add = st.sidebar.button("➕ إضافة وتحديد الموقع")
-
-if (btn_add or new_city) and new_city.strip():
-    city_name = new_city.strip()
-    if city_name not in st.session_state.saved_cities:
-        st.session_state.saved_cities.append(city_name)
-    st.session_state.current_selected_city = city_name
 
 st.sidebar.markdown("---")
 st.sidebar.markdown("### 📍 المواقع المضافة")
