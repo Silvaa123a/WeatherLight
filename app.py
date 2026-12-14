@@ -4,6 +4,9 @@ import numpy as np
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 import hashlib
+import json
+import urllib.parse
+import urllib.request
 
 st.set_page_config(
     page_title="WeatherInsight Pro",
@@ -68,31 +71,71 @@ st.markdown("""
     }
     </style>
 """, unsafe_allow_html=True)
-
-@st.cache_data
+@st.cache_data(ttl=1800)
 def load_weather_data(city_name):
-    city_hash = int(hashlib.md5(city_name.strip().encode('utf-8')).hexdigest(), 16) % 10000
-    np.random.seed(city_hash)
-    
-    dates = pd.date_range(start="2026-10-25 12:00:00", periods=24, freq='h')
-    humidity = np.random.uniform(25, 60, 24)
-    wind_speed = np.random.uniform(5, 25, 24)
-    pressure = np.random.uniform(1010, 1020, 24)
-    rain_chance = np.random.uniform(0, 85, 24)
-    temperature = 31 - (humidity * 0.05) + np.random.normal(0, 1, 24)
-    
-    formatted_hours = dates.strftime('%H:00')
-    
-    return pd.DataFrame({
-        'Hour': formatted_hours,
-        'Datetime': dates,
-        'Temperature': temperature,
-        'Humidity': humidity,
-        'WindSpeed': wind_speed,
-        'Pressure': pressure,
-        'RainChance': rain_chance
+
+    # 1. البحث عن إحداثيات المدينة
+    geo_params = urllib.parse.urlencode({
+        "name": city_name,
+        "count": 1,
+        "language": "ar",
+        "format": "json"
     })
 
+    geo_url = (
+        "https://geocoding-api.open-meteo.com/v1/search?"
+        + geo_params
+    )
+
+    with urllib.request.urlopen(geo_url, timeout=20) as response:
+        geo_data = json.loads(response.read().decode("utf-8"))
+
+    results = geo_data.get("results", [])
+
+    if not results:
+        raise ValueError("لم يتم العثور على المدينة. تأكدي من اسمها.")
+
+    latitude = results[0]["latitude"]
+    longitude = results[0]["longitude"]
+
+    # 2. جلب بيانات الطقس الحقيقية
+    weather_params = urllib.parse.urlencode({
+        "latitude": latitude,
+        "longitude": longitude,
+        "hourly": (
+            "temperature_2m,"
+            "relative_humidity_2m,"
+            "wind_speed_10m,"
+            "surface_pressure,"
+            "precipitation_probability"
+        ),
+        "forecast_days": 2,
+        "timezone": "auto"
+    })
+
+    weather_url = (
+        "https://api.open-meteo.com/v1/forecast?"
+        + weather_params
+    )
+
+    with urllib.request.urlopen(weather_url, timeout=20) as response:
+        weather_data = json.loads(response.read().decode("utf-8"))
+
+    # 3. تنظيم البيانات في جدول
+    hourly = weather_data["hourly"]
+
+    df = pd.DataFrame({
+        "Hour": pd.to_datetime(hourly["time"]).strftime("%H:00"),
+        "Datetime": pd.to_datetime(hourly["time"]),
+        "Temperature": hourly["temperature_2m"],
+        "Humidity": hourly["relative_humidity_2m"],
+        "WindSpeed": hourly["wind_speed_10m"],
+        "Pressure": hourly["surface_pressure"],
+        "RainChance": hourly["precipitation_probability"]
+    })
+
+    # عرض أول 24 ساعة
+    return df.head(24)
 # إدارة المدن والمواقع
 if 'saved_cities' not in st.session_state:
     st.session_state.saved_cities = ["حمص"]
