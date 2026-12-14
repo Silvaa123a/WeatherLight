@@ -101,8 +101,9 @@ SYRIAN_CITIES = [
     "أريحا",
     "معرة النعمان",
     "الميادين",
-    "البوكمال"]
-    CITY_NAMES_EN = {
+    "البوكمال"
+    ]
+CITY_NAMES_EN = {
     "دمشق": "Damascus",
     "حلب": "Aleppo",
     "حمص": "Homs",
