@@ -111,7 +111,7 @@ def load_weather_data(city_name):
         "name": city_name,
         "count": 10,
         "language": "ar",
-        "format": "json"
+        "format": "json"',
         "countryCode":"SY"
     })
 
