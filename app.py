@@ -103,7 +103,7 @@ SYRIAN_CITIES = [
     "الميادين",
     "البوكمال"
 ]
-@st.cache_data(ttl=1800)
+@cache_data(ttl=1800)
 def load_weather_data(city_name):
 
     # 1. البحث عن إحداثيات المدينة
@@ -189,13 +189,15 @@ if (btn_add or new_city) and new_city.strip():
 
 st.sidebar.markdown("---")
 st.sidebar.markdown("### 📍 المواقع المضافة")
-
-target_city = st.sidebar.radio(
-    "اختر المدينة لعرض الطقس:",
-    st.session_state.saved_cities,
-    index=st.session_state.saved_cities.index(st.session_state.current_selected_city) if st.session_state.current_selected_city in st.session_state.saved_cities else 0
+target_city = st.sidebar.selectbox(
+    "📍 اختر المدينة لعرض الطقس:",
+    SYRIAN_CITIES,
+    index=(
+        SYRIAN_CITIES.index(st.session_state.current_selected_city)
+        if st.session_state.current_selected_city in SYRIAN_CITIES
+        else SYRIAN_CITIES.index("حمص")
+    )
 )
-
 st.session_state.current_selected_city = target_city
 
 df = load_weather_data(target_city)
@@ -305,3 +307,6 @@ if st.checkbox("عرض جدول توقعات الطقس المفصل للأيا�
 
 
     st.dataframe(display_df, use_container_width=True)
+#cd "C:\Users\silva\OneDrive\Desktop\مشروع التنبؤ بالطقس"
+#.\.venv\Scripts\Activate.ps1
+#python -m streamlit run app.py
