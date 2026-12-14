@@ -103,7 +103,7 @@ SYRIAN_CITIES = [
     "الميادين",
     "البوكمال"
 ]
-@cache_data(ttl=1800)
+@st.cache_data(ttl=1800)
 def load_weather_data(city_name):
 
     # 1. البحث عن إحداثيات المدينة
